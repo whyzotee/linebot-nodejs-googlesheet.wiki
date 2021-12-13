@@ -1,7 +1,8 @@
-สร้างขึ้นจาก JavaScript โดยใช้ Nodejs ให้ LineBot เชื่อมกับ Google Sheet ทำการ อ่าน/เขียน และ แก้ไขข้อมูลใน ตาราง Google Sheet โดยพิมข้อความผ่านแชท Line ส่วนตัวหรือกลุ่มที่มี LineBot ตัวนี้อยู่ และ แจ้งข้อความกลับให้ผู้ใช้งาน เกี่ยวกับการ อ่าน/เขียน และ แก้ไขข้อมูล เป็นรูปแบบที่อ่านง่ายและดูสวยงาม
+**บางอันผมก็ไม่ได้เขียนบอกไว้ลองหาข้อมูลเพิ่มเติมดูนะครับ >_<**
+***
 
 ## Configuration
-Line
+* Line
 ```
 1.Create LINE Business ID 
 2.Create Providers LINE Developers
@@ -17,23 +18,23 @@ WebHook URL ใส่เป็น url localhost แบบ public หรือ do
 ตามด้วย /webhook ด้านหลัง เช่น
 https://linebot-0104.herokuapp.com/webhook
 ```
-Google Sheet
+* Google Sheet
 ```
 SpreadsheetId: เอาได้จากหลัง url Google Sheet เช่น
 https://docs.google.com/spreadsheets/d/**spreadsheetId***/edit
 range: เอาได้จากชื่อของแผ่นงาน
 ```
-Google Sheet API
+* Google Sheet API
 ```
 เอาได้จาก Google Cloud Platform ครับ
 ```
-.env
+* .env
 ```
 PORT=4000
 CHANNEL_ACCESS_TOKEN=Line ChannelAccessToken
 CHANNEL_SECRET=Line ChannelSecret
 ```
-credentials.json
+* credentials.json
 ```
 เป็นไฟล์ที่โหลดได้จาก Google Sheet API
 ```
@@ -97,10 +98,10 @@ const handleEvent = async (event) => {
     const googleSheets = google.sheets({version: "v4", auth: authclient });
 
     // ID ของ Google Sheet
-    const spreadsheetId = "1TFMBHX19EVQWgTZIruszDxIlXo5r1Oj4LYsQQTcutlM";
+    const spreadsheetId = "";
 
     // get ค่าแถวของ GS
-    const getRows = await googleSheets.spreadsheets.values.get({auth, spreadsheetId, range: "data1"});
+    const getRows = await googleSheets.spreadsheets.values.get({auth, spreadsheetId, range: "PageID"});
 
     //คำสั่งเรียกใช้งาน 
     const prefix = '!';
@@ -187,8 +188,8 @@ const handleEvent = async (event) => {
                     let updatedata = parseInt(args[2])+parseInt(x);
                     // อัพเดทข้อมูลลงแถวของ GS
                     await googleSheets.spreadsheets.values.update(
-                        {auth, spreadsheetId, range: `data1!A${sheet+1}:C${sheet+1}`, valueInputOption: "USER_ENTERED", 
-                        resource:{range: `data1!A${sheet+1}:C${sheet+1}`, majorDimension: "ROWS", values: [[`${args[1]}`, `${updatedata}`, `${parseInt(args[3])}`]] }
+                        {auth, spreadsheetId, range: `PageID!A${sheet+1}:C${sheet+1}`, valueInputOption: "USER_ENTERED", 
+                        resource:{range: `PageID!A${sheet+1}:C${sheet+1}`, majorDimension: "ROWS", values: [[`${args[1]}`, `${updatedata}`, `${parseInt(args[3])}`]] }
                     });
     
                     replyLineMessage = {"type": "text", "text": "อัพเดทข้อมูลเรียบร้อยแล้วค้าบบบ" }
@@ -260,7 +261,7 @@ const handleEvent = async (event) => {
         if (confirm == 1) {
             if (event.message.text == "ใช่" || event.message.text.toLowerCase() == "y") {
                 // เพิ่มข้อมูลลงแถวของ GS
-                await googleSheets.spreadsheets.values.append({auth, spreadsheetId, range: "data1!A:C", valueInputOption: "USER_ENTERED",
+                await googleSheets.spreadsheets.values.append({auth, spreadsheetId, range: "PageID!A:C", valueInputOption: "USER_ENTERED",
                 resource: {
                         values: [[`${message.adddata.data1}`, `${parseInt(message.adddata.data2)}`, `${parseInt(message.adddata.data3)}`]]
                     }
@@ -325,4 +326,3 @@ app.listen(PORT, () => {
 ```
 ## License
 ก็อปได้ครับ แต่ให้เครดิตด้วยนะค้าบบบ
-
