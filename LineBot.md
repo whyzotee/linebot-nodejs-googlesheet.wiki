@@ -44,7 +44,7 @@ CHANNEL_SECRET=Line ChannelSecret
 
 ## Source Code รสพริกครับ
 ```js
-const google = require("googleapis");
+const { google } = require("googleapis");
 const line = require('@line/bot-sdk');
 const express = require('express');
 const dotenv = require('dotenv');
@@ -65,6 +65,11 @@ const client = new line.Client(lineConfig);
 const auth = new google.auth.GoogleAuth({
     keyFile: "credentials.json",
     scopes: "https://www.googleapis.com/auth/spreadsheets"
+});
+
+// Configure routing
+app.get("/", (req, res) => {
+    res.sendStatus(200)
 });
 
 // ฟังชั่นหลัก
@@ -91,17 +96,17 @@ let x, y, sheet
 let checkitem = true;
 
 // ฟังชั่นรอง
-const handleEvent = async (event) => {
+handleEvent = async (event) => {
 
     // ส่วนของ Google
     const authclient = await auth.getClient();
     const googleSheets = google.sheets({version: "v4", auth: authclient });
 
     // ID ของ Google Sheet
-    const spreadsheetId = "";
+    const spreadsheetId = "1TFMBHX19EVQWgTZIruszDxIlXo5r1Oj4LYsQQTcutlM";
 
     // get ค่าแถวของ GS
-    const getRows = await googleSheets.spreadsheets.values.get({auth, spreadsheetId, range: "PageID"});
+    const getRows = await googleSheets.spreadsheets.values.get({auth, spreadsheetId, range: "data1"});
 
     //คำสั่งเรียกใช้งาน 
     const prefix = '!';
@@ -153,8 +158,8 @@ const handleEvent = async (event) => {
         }
 
         message.msg2.contents.body.contents[1].text = args[1];
-        message.msg2.contents.body.contents[3].contents[0].contents[1].text = x;
-        message.msg2.contents.body.contents[3].contents[1].contents[1].text = y;
+        message.msg2.contents.body.contents[3].contents[0].contents[1].text = x+" หน่วย";
+        message.msg2.contents.body.contents[3].contents[1].contents[1].text = y+" บาท";
 
         // เริ่มคำสั่ง
         switch (cmd){
@@ -188,8 +193,8 @@ const handleEvent = async (event) => {
                     let updatedata = parseInt(args[2])+parseInt(x);
                     // อัพเดทข้อมูลลงแถวของ GS
                     await googleSheets.spreadsheets.values.update(
-                        {auth, spreadsheetId, range: `PageID!A${sheet+1}:C${sheet+1}`, valueInputOption: "USER_ENTERED", 
-                        resource:{range: `PageID!A${sheet+1}:C${sheet+1}`, majorDimension: "ROWS", values: [[`${args[1]}`, `${updatedata}`, `${parseInt(args[3])}`]] }
+                        {auth, spreadsheetId, range: `data1!A${sheet+1}:C${sheet+1}`, valueInputOption: "USER_ENTERED", 
+                        resource:{range: `data1!A${sheet+1}:C${sheet+1}`, majorDimension: "ROWS", values: [[`${args[1]}`, `${updatedata}`, `${parseInt(args[3])}`]] }
                     });
     
                     replyLineMessage = {"type": "text", "text": "อัพเดทข้อมูลเรียบร้อยแล้วค้าบบบ" }
@@ -238,7 +243,7 @@ const handleEvent = async (event) => {
         }
 
         // ส่งข้อมูลกลับไปยังฟังชั่นหลัก
-        return client.replyMessage(event.replyToken, replyLineMessage);
+        return client.replyMessage(event.replyToken, replyLineMessage).catch((err) => {console.log(err)});
 
     // พิมหาบอทที่ไม่ใช่ command
     } else {
@@ -261,16 +266,16 @@ const handleEvent = async (event) => {
         if (confirm == 1) {
             if (event.message.text == "ใช่" || event.message.text.toLowerCase() == "y") {
                 // เพิ่มข้อมูลลงแถวของ GS
-                await googleSheets.spreadsheets.values.append({auth, spreadsheetId, range: "PageID!A:C", valueInputOption: "USER_ENTERED",
+                await googleSheets.spreadsheets.values.append({auth, spreadsheetId, range: "data1!A:C", valueInputOption: "USER_ENTERED",
                 resource: {
                         values: [[`${message.adddata.data1}`, `${parseInt(message.adddata.data2)}`, `${parseInt(message.adddata.data3)}`]]
                     }
                 });
                 confirm = 0;
-                return client.replyMessage(event.replyToken, {"type": "text", "text": "เพิ่มสินค้าลงในคลังเรียบร้อยแล้วค้าบ >_<"});
-            } else if (confirm == 1 && event.message.text == "ไม่" || event.message.text.toLowerCase() == "n") {
+                return client.replyMessage(event.replyToken, {"type": "text", "text": "เพิ่มสินค้าลงในคลังเรียบร้อยแล้วค้าบ >_<"}).catch((err) => {console.log(err)});
+            } else if (event.message.text == "ไม่" || event.message.text.toLowerCase() == "n") {
                 confirm = 0;
-                return client.replyMessage(event.replyToken, {"type": "text", "text": "ยกเลิกการเพิ่มข้อมูลใหม่เรียบร้อยแล้ว!"});
+                return client.replyMessage(event.replyToken, {"type": "text", "text": "ยกเลิกการเพิ่มข้อมูลใหม่เรียบร้อยแล้ว!"}).catch((err) => {console.log(err)});
             }
             
         // ยืนยันการลบข้อมูล
@@ -281,10 +286,10 @@ const handleEvent = async (event) => {
                 }
                 await googleSheets.spreadsheets.batchUpdate({auth: auth,spreadsheetId: spreadsheetId, resource: resource});
                 confirm = 0;
-                return client.replyMessage(event.replyToken, {"type": "text", "text": "ลบข้อมูลสินค้าในคลังเรียบร้อยแล้วค้าบ >_<"});
-            } else if (confirm == 2 && event.message.text == "ไม่" || event.message.text.toLowerCase() == "n") {
+                return client.replyMessage(event.replyToken, {"type": "text", "text": "ลบข้อมูลสินค้าในคลังเรียบร้อยแล้วค้าบ >_<"}).catch((err) => {console.log(err)});
+            } else if (event.message.text == "ไม่" || event.message.text.toLowerCase() == "n") {
                 confirm = 0;
-                return client.replyMessage(event.replyToken, {"type": "text", "text": "ยกเลิกการลบข้อมูลเรียบร้อยแล้ว!"});
+                return client.replyMessage(event.replyToken, {"type": "text", "text": "ยกเลิกการลบข้อมูลเรียบร้อยแล้ว!"}).catch((err) => {console.log(err)});
             }
         }
 
@@ -305,8 +310,8 @@ const handleEvent = async (event) => {
                     break
             }  
         } else replyLineMessage = {"type": "text", "text": replymsgY[Math.floor(Math.random()*replymsgY.length)] };
-
-        return client.replyMessage(event.replyToken, replyLineMessage);
+        
+        return client.replyMessage(event.replyToken, replyLineMessage).catch((err) => {console.log(err)});
     }
 }
 
